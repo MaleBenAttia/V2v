@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERS | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette Light Eco */
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --primary: #10b981;
+            --primary-light: #d1fae5;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .brand { font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+        .brand svg { color: var(--primary); }
+        .brand span { color: var(--primary); font-weight:300; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; margin-left: 2rem; font-size: 0.95rem; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Green accent strip on left */
+        .card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--primary); opacity: 0.5;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); }
+
+        .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
+        .card-value { font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--text-main); }
+        .unit { font-size: 1rem; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+
+        .controls-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .control-group { display: flex; gap: 1rem; align-items: center; }
+        
+        label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+        input[type="number"] {
+            background: #f8fafc; border: 1px solid var(--border);
+            color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px;
+            font-family: 'Space Mono'; width: 100px; font-weight: 600;
+        }
+        input:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
+
+        button {
+            border: none; padding: 0.6rem 1.2rem; border-radius: 6px;
+            font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(16,185,129,0.2); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
+
+        .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-secondary:hover { border-color: var(--text-muted); background: #f8fafc; }
+
+        .btn-danger { background: #fef2f2; color: var(--error); border: 1px solid #fecaca; }
+        .btn-danger:hover { background: #fee2e2; border-color: #fca5a5; }
+
+        .rec-badge {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0.5rem 1rem; background: #f8fafc;
+            border-radius: 20px; font-size: 0.85rem; border: 1px solid var(--border);
+            font-weight: 500; color: var(--text-muted);
+        }
+        .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+        .rec-badge.active .rec-dot { background: var(--error); animation: blink 1s infinite; }
+        .rec-badge.active { color: var(--error); border-color: #fecaca; background: #fef2f2; }
+
+        @keyframes blink { 50% { opacity: 0.4; } }
+
+        .logs {
+            background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+            padding: 1.5rem; font-family: 'Space Mono'; font-size: 0.85rem; height: 200px;
+            overflow-y: auto; color: var(--text-main); box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.02);
+        }
+        .log-entry { margin-bottom: 4px; border-bottom: 1px dashed #f1f5f9; padding-bottom: 4px; line-height: 1.5; }
+        .log-entry .time { color: var(--primary); font-weight: 700; margin-right: 8px; }
+        .log-entry.success { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+        </svg>
+        VERS <span>V2X</span>
+    </div>
+    <div class="nav-links">
+        <a href="/">Mission Control</a>
+        <a href="/dashboard" class="active">Télémesure</a>
+        <a href="/road_conditions">Conditions Routières</a> <!-- Lien ajouté ici -->
+    </div>
+</nav>
+
+<div class="container">
+    <div class="grid">
+        <div class="card">
+            <div class="card-label">État Système</div>
+            <div class="card-value" id="valState">--</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Batterie</div>
+            <div class="card-value"><span id="valBatt">--</span><span class="unit">%</span></div>
+        </div>
+        <div class="card">
+            <div class="card-label">Accélération</div>
+            <div class="card-value"><span id="valAccel">--</span><span class="unit">m/s²</span></div>
+        </div>
+        <div class="card">
+            <div class="card-label">Lumière</div>
+            <div class="card-value"><span id="valLight">--</span><span class="unit">lx</span></div>
+        </div>
+        <div class="card">
+            <div class="card-label">ID Véhicule</div>
+            <div class="card-value" id="valID" style="font-size: 1.5rem;">--</div>
+        </div>
+    </div>
+
+    <div class="controls-panel">
+        <div class="control-group">
+            <label for="runId">RUN ID:</label>
+            <input type="number" id="runId" placeholder="Ex: 101">
+            <button id="btnStart" class="btn-primary" onclick="startRec()">Démarrer</button>
+            <button id="btnStop" class="btn-secondary" onclick="stopRec()" disabled>Arrêter</button>
+        </div>
+        <div class="control-group">
+            <button class="btn-secondary" onclick="exportData()">Exporter CSV</button>
+            <button class="btn-danger" onclick="resetDB()">Vider DB</button>
+        </div>
+        <div id="recBadge" class="rec-badge">
+            <div class="rec-dot"></div>
+            <span>En attente</span>
+        </div>
+    </div>
+
+    <div class="logs" id="logTerminal">
+        <div class="log-entry"><span class="time">SYS</span>Interface de télémétrie prête.</div>
+    </div>
+</div>
+
+<script>
+    let state = { telemetry: {}, recording: false };
+    let eventSource = null;
+
+    function log(msg, type='') {
+        const t = document.getElementById('logTerminal');
+        const d = document.createElement('div');
+        d.className = `log-entry ${type}`;
+        d.innerHTML = `<span class="time">[${new Date().toLocaleTimeString('fr-FR',{hour12:false})}]</span>${msg}`;
+        t.appendChild(d); t.scrollTop = t.scrollHeight;
+        if(t.children.length > 30) t.removeChild(t.firstChild);
+    }
+
+    function updateMetrics(data) {
+        if(data.state !== undefined) document.getElementById('valState').textContent = data.state;
+        if(data.battery !== undefined) document.getElementById('valBatt').textContent = data.battery;
+        if(data.acceleration !== undefined) document.getElementById('valAccel').textContent = parseFloat(data.acceleration).toFixed(2);
+        if(data.light !== undefined) document.getElementById('valLight').textContent = data.light;
+        if(data.vehicle_id !== undefined) document.getElementById('valID').textContent = data.vehicle_id;
+    }
+
+    function updateRecUI(isActive, runId) {
+        const badge = document.getElementById('recBadge');
+        const start = document.getElementById('btnStart');
+        const stop = document.getElementById('btnStop');
+        const input = document.getElementById('runId');
+        
+        if(isActive) {
+            badge.classList.add('active'); badge.querySelector('span').textContent = `Enregistrement (Run ${runId})`;
+            start.disabled = true; stop.disabled = false; input.disabled = true;
+        } else {
+            badge.classList.remove('active'); badge.querySelector('span').textContent = 'En attente';
+            start.disabled = false; stop.disabled = true; input.disabled = false;
+        }
+    }
+
+    async function startRec() {
+        const id = document.getElementById('runId').value;
+        if(!id) return alert('Veuillez entrer un ID de Run');
+        const r = await fetch('/api/start_recording', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ run_id: parseInt(id) })
+        });
+        if(r.ok) log(`Enregistrement démarré (Run ${id})`, 'success');
+        else log('Erreur lors du démarrage', 'error');
+    }
+
+    async function stopRec() {
+        const r = await fetch('/api/stop_recording', {method:'POST'});
+        if(r.ok) log('Enregistrement arrêté');
+    }
+
+    async function exportData() {
+        const id = document.getElementById('runId').value;
+        if(!id) return alert('ID requis pour l\'export');
+        log('Export en cours...');
+        try {
+            const r = await fetch('/api/export', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ run_id: parseInt(id) })
+            });
+            if(r.ok) {
+                const blob = await r.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = `v2x_run_${id}.csv`;
+                document.body.appendChild(a); a.click(); a.remove();
+                log('Export terminé avec succès', 'success');
+            } else log('Erreur export serveur', 'error');
+        } catch(e) { log('Erreur réseau', 'error'); }
+    }
+
+    async function resetDB() {
+        if(!confirm('Confirmer la suppression de toutes les données ?')) return;
+        const r = await fetch('/api/reset_db', {method:'POST'});
+        if(r.ok) log('Base de données purgée', 'success');
+    }
+
+    function connectSSE() {
+        if(eventSource) eventSource.close();
+        eventSource = new EventSource('/stream');
+        eventSource.onmessage = (e) => {
+            try {
+                const d = JSON.parse(e.data);
+                if(d.telemetry) updateMetrics(d.telemetry);
+                if(d.recording !== undefined) updateRecUI(d.recording, d.run_id);
+            } catch(err) {}
+        };
+        eventSource.onerror = () => setTimeout(connectSSE, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        connectSSE();
+    });
+</script>
+</body>
+</html>
